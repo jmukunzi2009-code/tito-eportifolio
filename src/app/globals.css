@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   MUGISHA TITO — Design system tokens
+   Editorial · Cinematic · Creative Professional
+------------------------------------------------------------------ */
+@theme {
+  /* Foundation */
+  --color-paper: #ffffff;
+  --color-bone: #f5f5f2;
+  --color-ink: #101010;
+  --color-ink-soft: #191919;
+
+  /* Accents */
+  --color-emerald: #176b50;
+  --color-emerald-deep: #0c3529;
+  --color-gold: #c5a46d;
+
+  /* Neutrals */
+  --color-muted: #777777;
+  --color-line: #e6e6e2;
+
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-editorial: var(--font-playfair), ui-serif, Georgia, "Times New Roman",
+    serif;
+
+  /* Depth */
+  --shadow-soft: 0 1px 2px rgba(16, 16, 16, 0.04),
+    0 14px 40px -18px rgba(16, 16, 16, 0.18);
+  --shadow-lift: 0 2px 6px rgba(16, 16, 16, 0.06),
+    0 32px 70px -24px rgba(16, 16, 16, 0.3);
+
+  /* Motion */
+  --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #111411;
+  --color-bone: #171c18;
+  --color-ink: #f4f3ed;
+  --color-ink-soft: #1d231f;
+  --color-muted: #aab0a6;
+  --color-line: #30362f;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.18),
+    0 14px 40px -18px rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.24),
+    0 32px 70px -24px rgba(0, 0, 0, 0.68);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root[data-theme="dark"] .bg-ink {
+  background-color: #101410;
+}
+
+:root[data-theme="dark"] .bg-ink-soft {
+  background-color: #1d231f;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: var(--color-emerald);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-emerald);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Restore purposeful scrollbars on dark editorials */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-bone);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cfcfc9;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------
+   Utilities
+------------------------------------------------------------------ */
+@utility container-x {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  max-width: 84rem;
+  @media (min-width: 768px) {
+    padding-inline: 2rem;
+  }
+  @media (min-width: 1280px) {
+    padding-inline: 3rem;
+  }
+}
+
+@utility eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility text-pretty {
+  text-wrap: pretty;
+}
+
+/* Cinematic grain / vignette helper used on hero overlays */
+@utility hero-vignette {
+  background: linear-gradient(
+      to top,
+      rgba(16, 16, 16, 0.92) 0%,
+      rgba(16, 16, 16, 0.55) 38%,
+      rgba(16, 16, 16, 0.18) 70%,
+      rgba(16, 16, 16, 0.42) 100%
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
