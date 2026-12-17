@@ -155,7 +155,9 @@ export function MediaUploadField({
       ? "image/*"
       : mediaType === "video"
         ? "video/*"
-        : "image/*,video/*";
+        : mediaType === "document"
+          ? ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,application/pdf"
+          : "image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt";
 
   const uploadFiles = async (files: FileList | null) => {
     if (!files?.length) return;

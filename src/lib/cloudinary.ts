@@ -25,6 +25,8 @@ export interface CloudinaryUploadResult {
   thumbnail_url?: string;
 }
 
+export type UploadResourceType = "auto" | "image" | "video" | "raw";
+
 /**
  * Upload a file buffer to Cloudinary.
  * Throws on failure — callers must handle and never report false success.
@@ -32,7 +34,7 @@ export interface CloudinaryUploadResult {
 export async function uploadToCloudinary(
   buffer: Buffer,
   folder: string,
-  opts: { resource_type?: "auto" | "image" | "video" } = {}
+  opts: { resource_type?: UploadResourceType } = {}
 ): Promise<CloudinaryUploadResult> {
   ensureConfig();
   const resource_type = opts.resource_type ?? "auto";
@@ -69,7 +71,7 @@ export async function uploadToCloudinary(
 
 export async function deleteFromCloudinary(
   publicId: string,
-  resourceType: "image" | "video" = "image"
+  resourceType: "image" | "video" | "raw" = "image"
 ): Promise<void> {
   ensureConfig();
   await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
@@ -83,12 +85,44 @@ export function validateMediaFile(file: {
 }): { ok: boolean; error?: string } {
   const maxImageBytes = 10 * 1024 * 1024; // 10 MB
   const maxVideoBytes = 100 * 1024 * 1024; // 100 MB
+  const maxDocumentBytes = 25 * 1024 * 1024; // 25 MB
+  const extension = file.name.toLowerCase().split(".").pop() ?? "";
   const isImage = /^image\//.test(file.type);
   const isVideo = /^video\//.test(file.type);
-  if (!isImage && !isVideo) {
-    return { ok: false, error: "Only image and video files are allowed." };
+  const documentTypes = new Set([
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.ms-powerpoint",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "text/plain",
+  ]);
+  const documentExtensions = new Set([
+    "pdf",
+    "doc",
+    "docx",
+    "xls",
+    "xlsx",
+    "ppt",
+    "pptx",
+    "txt",
+  ]);
+  const isDocument =
+    documentTypes.has(file.type) || documentExtensions.has(extension);
+
+  if (!isImage && !isVideo && !isDocument) {
+    return {
+      ok: false,
+      error: "Unsupported file. Upload an image, video, PDF or document.",
+    };
   }
-  const max = isImage ? maxImageBytes : maxVideoBytes;
+  const max = isImage
+    ? maxImageBytes
+    : isVideo
+      ? maxVideoBytes
+      : maxDocumentBytes;
   if (file.size > max) {
     return { ok: false, error: `File too large. Max ${max / (1024 * 1024)}MB.` };
   }

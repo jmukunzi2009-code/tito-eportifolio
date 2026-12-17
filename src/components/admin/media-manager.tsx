@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import {
   Check,
   Film,
+  FileText,
   ImageIcon,
   Link2,
   Loader2,
@@ -27,7 +28,7 @@ import {
 
 export interface MediaRow {
   id: number;
-  type: "image" | "video";
+  type: "image" | "video" | "document";
   url: string;
   public_id: string | null;
   thumbnail_url: string | null;
@@ -70,7 +71,7 @@ export function MediaManager({ initialItems }: { initialItems: MediaRow[] }) {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [filter, setFilter] = useState<"all" | "image" | "video">("all");
+  const [filter, setFilter] = useState<"all" | "image" | "video" | "document">("all");
 
   const load = async () => {
     try {
@@ -115,7 +116,11 @@ export function MediaManager({ initialItems }: { initialItems: MediaRow[] }) {
         }>("/api/admin/upload", { method: "POST", body: form });
         const asset = uploaded.asset;
         await createRow({
-          type: file.type.startsWith("video/") ? "video" : "image",
+          type: file.type.startsWith("video/")
+            ? "video"
+            : file.type.startsWith("image/")
+              ? "image"
+              : "document",
           url: asset.secure_url,
           public_id: asset.public_id,
           thumbnail_url: asset.thumbnail_url ?? "",
@@ -168,7 +173,15 @@ export function MediaManager({ initialItems }: { initialItems: MediaRow[] }) {
       if (row.public_id) {
         await adminRequest("/api/admin/upload", {
           method: "DELETE",
-          body: { publicId: row.public_id, resourceType: row.type === "video" ? "video" : "image" },
+          body: {
+            publicId: row.public_id,
+            resourceType:
+              row.type === "video"
+                ? "video"
+                : row.type === "document"
+                  ? "raw"
+                  : "image",
+          },
         }).catch(() => undefined);
       }
       await adminRequest(`/api/admin/media/${row.id}`, { method: "DELETE" });
@@ -278,13 +291,13 @@ export function MediaManager({ initialItems }: { initialItems: MediaRow[] }) {
               {uploading ? "Uploading…" : "Drag and drop files here"}
             </p>
             <p className="mt-1 text-xs text-muted">
-              Images up to 10 MB · videos up to 100 MB
+              Images 10 MB · videos 100 MB · documents 25 MB
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
               <input
                 ref={fileInput}
                 type="file"
-                accept="image/*,video/*"
+                accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
                 multiple
                 hidden
                 onChange={(event) => void handleFiles(event.target.files)}
@@ -324,6 +337,7 @@ export function MediaManager({ initialItems }: { initialItems: MediaRow[] }) {
               >
                 <option value="image">Image</option>
                 <option value="video">Video</option>
+                <option value="document">Document</option>
               </select>
               <AdminButton onClick={handleAddByUrl} disabled={uploading}>
                 Add
@@ -386,7 +400,7 @@ export function MediaManager({ initialItems }: { initialItems: MediaRow[] }) {
           description={`${items.length} item${items.length === 1 ? "" : "s"} stored.`}
           action={
             <div className="flex rounded-full border border-line p-0.5">
-              {(["all", "image", "video"] as const).map((value) => (
+              {(["all", "image", "video", "document"] as const).map((value) => (
                 <button
                   key={value}
                   type="button"
@@ -406,7 +420,7 @@ export function MediaManager({ initialItems }: { initialItems: MediaRow[] }) {
         {visible.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <p className="text-sm text-muted">
-              No media yet. Upload photographs or videos to build your gallery.
+              No media yet. Upload photographs, videos or documents to build your library.
             </p>
           </div>
         ) : (
@@ -432,6 +446,8 @@ export function MediaManager({ initialItems }: { initialItems: MediaRow[] }) {
                       <div className="flex h-full w-full items-center justify-center text-muted">
                         {row.type === "video" ? (
                           <Film className="h-6 w-6" />
+                        ) : row.type === "document" ? (
+                          <FileText className="h-6 w-6" />
                         ) : (
                           <ImageIcon className="h-6 w-6" />
                         )}

@@ -158,7 +158,7 @@ export async function getMediaCollections(): Promise<MediaCollection[]> {
 }
 
 export async function getMedia(opts?: {
-  type?: "image" | "video";
+  type?: "image" | "video" | "document";
   category?: string;
   featured?: boolean;
   projectId?: number;

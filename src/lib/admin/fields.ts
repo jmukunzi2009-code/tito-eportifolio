@@ -22,7 +22,7 @@ export interface AdminField {
   name: string;
   label: string;
   type: FieldType;
-  mediaType?: "image" | "video" | "image-or-video";
+  mediaType?: "image" | "video" | "document" | "image-or-video";
   placeholder?: string;
   help?: string;
   required?: boolean;
@@ -53,7 +53,7 @@ export interface AdminResource {
 
 const STATUS_EDUCATION = ["current", "expected", "completed"];
 const STATUS_PROJECT = ["draft", "published", "archived"];
-const MEDIA_TYPES = ["image", "video"];
+const MEDIA_TYPES = ["image", "video", "document"];
 const COLLECTION_TYPES = ["photo", "video", "activity"];
 const SKILL_CATEGORIES = ["skill", "language", "interest"];
 
@@ -341,7 +341,7 @@ export const ADMIN_RESOURCES: Record<string, AdminResource> = {
       { name: "expiration_date", label: "Expiration date", type: "date" },
       { name: "category", label: "Category", type: "text" },
       { name: "image_url", label: "Preview image URL", type: "url", mediaType: "image" },
-      { name: "pdf_url", label: "PDF document URL", type: "url" },
+      { name: "pdf_url", label: "PDF document URL", type: "url", mediaType: "document" },
       {
         name: "verification_link",
         label: "Verification link",

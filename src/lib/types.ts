@@ -127,7 +127,7 @@ export interface MediaCollection {
 
 export interface MediaItem {
   id: number;
-  type: "image" | "video";
+  type: "image" | "video" | "document";
   url: string;
   public_id: string | null;
   thumbnail_url: string | null;

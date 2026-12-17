@@ -150,7 +150,7 @@ CREATE TABLE IF NOT EXISTS media_collections (
 -- ---------- Media files ----------
 CREATE TABLE IF NOT EXISTS media (
   id            SERIAL PRIMARY KEY,
-  type          TEXT NOT NULL, -- image | video
+  type          TEXT NOT NULL, -- image | video | document
   url           TEXT NOT NULL,
   public_id     TEXT,
   thumbnail_url TEXT,

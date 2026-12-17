@@ -67,8 +67,25 @@ export async function POST(req: Request) {
     ? requestedFolder
     : "tito-portfolio";
 
-  const resourceType =
-    file.type.startsWith("video/") ? "video" : file.type.startsWith("image/") ? "image" : "auto";
+  const extension = file.name.toLowerCase().split(".").pop() ?? "";
+  const documentExtensions = new Set([
+    "pdf",
+    "doc",
+    "docx",
+    "xls",
+    "xlsx",
+    "ppt",
+    "pptx",
+    "txt",
+  ]);
+  const resourceType = file.type.startsWith("video/")
+    ? "video"
+    : file.type.startsWith("image/")
+      ? "image"
+      : documentExtensions.has(extension) ||
+          file.type === "application/pdf"
+        ? "raw"
+        : "auto";
 
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -99,7 +116,7 @@ export async function DELETE(req: Request) {
   }
 
   const body = (await req.json().catch(() => null)) as
-    | { publicId?: string; resourceType?: "image" | "video" }
+    | { publicId?: string; resourceType?: "image" | "video" | "raw" }
     | null;
   if (!body?.publicId) {
     return NextResponse.json({ error: "A public id is required." }, { status: 400 });

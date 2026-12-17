@@ -7,7 +7,9 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const typeParam = searchParams.get("type");
   const type =
-    typeParam === "image" || typeParam === "video" ? typeParam : undefined;
+    typeParam === "image" || typeParam === "video" || typeParam === "document"
+      ? typeParam
+      : undefined;
 
   const [items, collections] = await Promise.all([
     getMedia({
